@@ -70,7 +70,10 @@ aside{border-right:1px solid var(--line);display:flex;flex-direction:column;max-
 .chip{min-height:26px;padding:0 8px;font-size:12px;border-color:var(--mute);color:var(--mute)}
 .chip.on{border-color:var(--verde);color:var(--verde);background:var(--bg)}
 .chip.on:hover{background:var(--verde);color:var(--bg)}
-#lista{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1;border-top:1px solid var(--line)}
+#lista{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1;min-height:0;overscroll-behavior:contain;border-top:1px solid var(--line)}
+#lista .secT{cursor:pointer;user-select:none}
+#lista .secT .flecha{font-style:normal;font-size:10px;margin-left:4px}
+#lista li.sec.plegada>.caja{display:none}
 #filtros[hidden]+#lista{border-top:0}
 #lista .tab{min-height:52px;max-height:52px}
 #lista li{display:flex;border-bottom:1px solid var(--line)}
@@ -102,6 +105,9 @@ aside{border-right:1px solid var(--line);display:flex;flex-direction:column;max-
 .jtop>*{pointer-events:auto}
 .jtop h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1;font-weight:400}
 .jtop h1 i{font-style:normal;color:var(--verde)}
+body.brillo *{text-shadow:0 0 7px color-mix(in srgb,currentColor 45%,transparent)}
+body.brillo .jtop h1,body.brillo .jtop p{text-shadow:0 0 7px color-mix(in srgb,currentColor 45%,transparent)}
+body.brillo .jtop h1 i,body.brillo #racha b{text-shadow:0 0 8px color-mix(in srgb,var(--verde) 70%,transparent)}
 .jtop p{margin:6px 0 0;font-size:14px}
 #climaTxt{margin:2px 0 0;font-size:13px;color:var(--mute)}#climaTxt:empty{display:none}
 .ajCiudadG{display:flex;gap:6px;align-items:center}#ajCiudad{width:150px}#ajCiudadFila[hidden]{display:none}
@@ -188,6 +194,7 @@ body.bloqueado .vista{visibility:hidden}
   <h3>Jardín</h3>
   <div class="ajf"><label for="ajEstAuto">Estaciones automáticas</label><input type="checkbox" id="ajEstAuto"></div>
   <div class="ajf" id="ajEstFila"><label for="ajEst">Estación</label><select id="ajEst"><option value="primavera">Primavera</option><option value="verano">Verano</option><option value="otono">Otoño</option><option value="invierno">Invierno</option><option value="clasico">Sin estaciones (verde)</option></select></div>
+  <div class="ajf"><label for="ajBrillo">Brillo retro</label><input type="checkbox" id="ajBrillo"></div>
   <h3>Nombres</h3>
   <div class="ajf"><label for="ajNom">Detectar y resaltar nombres automáticamente</label><input type="checkbox" id="ajNom"></div>
   <p class="nota">Desactivado, solo se resaltan los nombres que añadas a mano en cada entrada.</p>
@@ -230,7 +237,8 @@ body.bloqueado .vista{visibility:hidden}
 <div class="app vista" id="vDiario" hidden>
 <aside>
  <div class="brand"><h1><span class="nomApp">Jardín Digital</span><i>.</i></h1><button id="plegar" aria-expanded="true" aria-label="Plegar menú">▾</button></div>
- <div class="acciones"><button id="aJardin"><b>←</b> Volver al jardín</button><button class="bloquear" style="border-top:1px solid var(--line)"><b>×</b> Bloquear diario</button><button class="ajBtn" style="border-top:1px solid var(--line)"><b>*</b> Ajustes</button><div class="sep2" role="separator"></div><button id="nueva"><b>+</b> Entrada de hoy</button><button id="nuevaRef" style="border-top:1px solid var(--line)"><b>+</b> Reflexión</button><button id="nuevaPer" style="border-top:1px solid var(--line)"><b>+</b> Persona</button></div>
+ <div class="menuCuerpo">
+ <div class="acciones"><button id="aJardin"><b>←</b> Volver al jardín</button><div class="sep2" role="separator"></div><button id="nueva"><b>+</b> Entrada de hoy</button><button id="nuevaRef" style="border-top:1px solid var(--line)"><b>+</b> Reflexión</button><button id="nuevaPer" style="border-top:1px solid var(--line)"><b>+</b> Persona</button><button id="nuevaSue" style="border-top:1px solid var(--line)"><b>+</b> Sueño</button></div>
  <div class="sep2" role="separator"></div>
  <details id="filtros" hidden>
   <summary>Filtrar <span id="nf"></span></summary>
@@ -241,6 +249,7 @@ body.bloqueado .vista{visibility:hidden}
   <div class="fgrupo"><button id="fLimpiar">Quitar filtros</button></div>
  </details>
  <ul id="lista"></ul>
+ </div>
 </aside>
 
 <style>
@@ -273,6 +282,7 @@ main{display:flex;flex-direction:column;min-height:100vh}
   <input id="fecha" type="date" aria-label="Fecha de la entrada">
   <span id="estado">—</span>
   <button class="ajBtn">Ajustes</button>
+  <button class="bloquear">Bloquear</button>
   <button class="temaBtn" aria-label="Cambiar modo blanco / negro">◐ Negro</button>
  </div>
 
@@ -304,7 +314,9 @@ main{display:flex;flex-direction:column;min-height:100vh}
 .noms .t{font-family:var(--ui)}
 .texto{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;padding:0 24px;align-items:start}
 main.persona .meta,main.persona .rec,main.persona .ed,main.persona .ajuste,main.persona #fecha{display:none!important}
-main.reflexion .gAnimo{display:none!important}
+main.reflexion .gAnimo,main.sueno .gAnimo{display:none!important}
+.ico.ts{color:var(--naranja)}
+:root{--naranja:light-dark(#c8641a,#ff9f43)}
 #pPersona{max-width:68ch;width:100%;padding:18px 0 40px}
 #pPersona[hidden]{display:none}
 .apar{border-top:1px solid var(--line);padding:26px 0 18px}
@@ -425,7 +437,7 @@ main.reflexion .gAnimo{display:none!important}
 const IDIOMAS={es:'Español',en:'English',ja:'日本語',ca:'Català'};
 let LANG='es';try{const l=localStorage.getItem('jardin-idioma');if(IDIOMAS[l])LANG=l}catch(e){}
 const TR={"en": {"0 palabras": "0 words", "Abrir diario →": "Open diary →", "Ajustar puntuación": "Fix punctuation", "Ajuste del texto": "Text adjustment", "Ajustes": "Settings", "Apartado": "Section", "Bloquear": "Lock", "Bloquear diario": "Lock diary", "Cambiar código": "Change code", "Cancelar": "Cancel", "Cargando…": "Loading…", "Cerrar": "Close", "Ciudad": "City", "Clima": "Weather", "Clima real": "Live weather", "Clima real en el jardín": "Live weather in the garden", "Convertir comandos dichos (punto, coma, nueva línea…)": "Convert spoken Spanish commands (punto, coma, nueva línea…)", "Copiar": "Copy", "Código de acceso": "Access code", "Desactivado, solo se resaltan los nombres que añadas a mano en cada entrada.": "When off, only the names you add by hand to each entry are highlighted.", "Descargar .txt": "Download .txt", "Deshacer": "Undo", "Detectar y resaltar nombres automáticamente": "Detect and highlight names automatically", "En directo": "Live", "Entrada de hoy": "Today's entry", "Entrar": "Enter", "Estaciones automáticas": "Automatic seasons", "Estación": "Season", "Etiquetas": "Tags", "Filtrar": "Filter", "Grabar": "Record", "Invierno": "Winter", "Jardín": "Garden", "Jardín de": "Garden name", "Llovizna": "Drizzle", "Lluvia": "Rain", "Lluvia fuerte": "Heavy rain", "Menciones en el diario": "Mentions in the diary", "Música y sonidos": "Music and sounds", "Niebla": "Fog", "Nieve": "Snow", "Noche despejada": "Clear night", "Noche nublada": "Cloudy night", "Nombre": "Name", "Nombres": "Names", "Nublado": "Cloudy", "Otoño": "Autumn", "Para saber el tiempo, Claude busca en la web solo el nombre de la ciudad, como mucho una vez cada hora. Nada de tu diario sale de aquí.": "To check the weather, Claude searches the web for the city name only, at most once an hour. Nothing from your diary leaves this page.", "Persona": "Person", "Personas": "People", "Primavera": "Spring", "Quitar filtros": "Clear filters", "Quitar muletillas": "Remove filler words", "Reflexión": "Reflection", "Sin estaciones (verde)": "No seasons (green)", "Soleado": "Sunny", "Sonido": "Sound", "Tipo": "Type", "Tormenta": "Storm", "Tu jardín": "Your garden", "Usar": "Use", "Verano": "Summer", "Vista previa": "Preview", "Volumen": "Volume", "Volver al jardín": "Back to the garden", "Ánimo": "Mood", "↓ Instalar app": "↓ Install app", "■ Parar giro": "■ Stop rotation", "◐ Negro": "◐ Black", "◑ Blanco": "◑ White", "⟳ Girar": "⟳ Rotate", "↗ Abrir app": "↗ Open app", "Acercar": "Zoom in", "Alejar": "Zoom out", "Cambiar modo blanco / negro": "Switch white / black mode", "Centrar el jardín": "Center the garden", "Código": "Code", "Fecha de la entrada": "Entry date", "Girar a la derecha": "Rotate right", "Girar a la izquierda": "Rotate left", "Jardín en 3D": "3D garden", "Jardín isométrico: cada planta es una entrada del diario": "Isometric garden: each plant is a diary entry", "La planta de esta entrada": "This entry's plant", "Nuevo código": "New code", "Planta de esta entrada en ASCII": "This entry's plant in ASCII", "Repite el código": "Repeat the code", "Texto de la entrada": "Entry text", "Título de la entrada": "Entry title", "Ánimo del 1 al 5": "Mood from 1 to 5", " día": " day", " días": " days", "Racha: ": "Streak: ", "Muy mal": "Very bad", "Mal": "Bad", "Normal": "Okay", "Bien": "Good", "Muy bien": "Very good", "¿Qué ha sido lo mejor de hoy?": "What was the best part of today?", "¿Cómo te sientes ahora mismo?": "How do you feel right now?", "¿Qué te ha hecho sonreír hoy?": "What made you smile today?", "¿Qué te ronda la cabeza?": "What's on your mind?", "¿Qué has aprendido hoy?": "What did you learn today?", "¿Qué agradeces de este día?": "What are you grateful for today?", "¿Qué te gustaría recordar de hoy?": "What would you like to remember about today?", "Diario": "Diary", " activo": " active", "Entradas": "Entries", "Reflexiones": "Reflections", "Nada con estos filtros.": "Nothing matches these filters.", "Aún vacía.": "Still empty.", "Sin nombre": "No name", "Sin título": "Untitled", "Persona · ": "Person · ", " apartado": " section", " apartados": " sections", "Reflexión · ": "Reflection · ", " palabra": " word", " palabras": " words", "¿Arrancar?": "Pull it up?", "Eliminar ": "Delete ", "Ánimo ": "Mood ", "Sin marcar": "Not set", "Quitar ": "Remove ", "Quitar": "Remove", "añadir persona": "add person", "Guardado · ": "Saved · ", "Subtítulo del apartado": "Section subtitle", "¿Borrar?": "Delete?", "Borrar apartado": "Delete section", "Texto del apartado": "Section text", "Aún no aparece en ninguna entrada.": "Doesn't appear in any entry yet.", "Guardando…": "Saving…", "Guardado en este navegador": "Saved in this browser", "Guardado solo en este navegador": "Saved only in this browser", "Ya tenías la flor de ": "You already had a flower for ", "No se ha dado permiso para el micrófono. Puedes escribir a mano.": "Microphone permission wasn't granted. You can type instead.", "No se pudo empezar a grabar. Vuelve a intentarlo.": "Couldn't start recording. Try again.", "Parar": "Stop", "Escuchando…": "Listening…", "No hay texto que ajustar.": "There's no text to adjust.", "La puntuación ya estaba bien.": "The punctuation was already fine.", "Puntuación ajustada.": "Punctuation adjusted.", "Se ha recuperado el texto original.": "The original text has been restored.", "Copiado ✓": "Copied ✓", "Pulsa Cmd+C": "Press Cmd+C", " · Ánimo ": " · Mood ", "La descarga no está disponible aquí; usa «Copiar».": "Download isn't available here; use “Copy”.", "No se pudo descargar; usa «Copiar».": "Couldn't download; use “Copy”.", "Planta tu entrada de hoy": "Plant today's entry", " · reflexión": " · reflection", "Crea un código para proteger tu diario. Mínimo 4 caracteres.": "Create a code to protect your diary. At least 4 characters.", "Repítelo": "Repeat it", "Guardar código": "Save code", "Introduce tu código para entrar.": "Enter your code to come in.", "Cambia tu código.": "Change your code.", "Código actual": "Current code", "Repite el nuevo": "Repeat the new one", "Código incorrecto.": "Wrong code.", "El código actual no es correcto.": "The current code isn't correct.", "El código necesita al menos 4 caracteres.": "The code needs at least 4 characters.", "Los códigos no coinciden.": "The codes don't match.", "soleado": "sunny", "nublado": "cloudy", "llovizna": "drizzle", "lluvia": "rain", "lluvia fuerte": "heavy rain", "tormenta": "storm", "nieve": "snow", "niebla": "fog", "viento": "windy", "noche despejada": "clear night", "noche nublada": "cloudy night", "Buscando…": "Searching…", "No encuentro esa ciudad.": "I can't find that city.", " · no se pudo leer el tiempo ahora": " · couldn't read the weather right now", "No se pudo consultar. Revisa tu conexión.": "Couldn't check. Check your connection.", "Buscar": "Search", "Copia de seguridad": "Backup", "Guardar copia": "Save a copy", "Recuperar copia": "Restore a copy", "Solo se envía el nombre de la ciudad (y después sus coordenadas) al servicio meteorológico Open-Meteo. Nada de tu diario sale de este navegador.": "Only the city name (and then its coordinates) is sent to the Open-Meteo weather service. Nothing from your diary leaves this browser.", "Todo se guarda solo en este navegador. Guarda una copia de vez en cuando.": "Everything is saved only in this browser. Save a copy now and then.", "Tus datos": "Your data", "¿Cómo te llamas?": "What's your name?", "Escribe tu nombre y crea un código para proteger tu diario. Mínimo 4 caracteres.": "Write your name and create a code to protect your diary. At least 4 characters.", "Empezar mi jardín": "Start my garden", "Ese archivo no es una copia del jardín": "That file isn't a garden copy", "Escribe tu nombre.": "Write your name.", " entradas recuperadas": " entries restored", "Jardín Digital": "Digital Garden", "Seguir escribiendo hoy": "Keep writing today", "Idioma": "Language"}, "ja": {"0 palabras": "0 語", "Abrir diario →": "日記を開く →", "Ajustar puntuación": "句読点を整える", "Ajuste del texto": "テキストの調整", "Ajustes": "設定", "Apartado": "セクション", "Bloquear": "ロック", "Bloquear diario": "日記をロック", "Cambiar código": "コードを変更", "Cancelar": "キャンセル", "Cargando…": "読み込み中…", "Cerrar": "閉じる", "Ciudad": "都市", "Clima": "天気", "Clima real": "実際の天気", "Clima real en el jardín": "庭に実際の天気を表示", "Convertir comandos dichos (punto, coma, nueva línea…)": "話したスペイン語のコマンドを変換（punto、coma、nueva línea…）", "Copiar": "コピー", "Código de acceso": "アクセスコード", "Desactivado, solo se resaltan los nombres que añadas a mano en cada entrada.": "オフにすると、各エントリーに手で追加した名前だけが強調されます。", "Descargar .txt": ".txt をダウンロード", "Deshacer": "元に戻す", "Detectar y resaltar nombres automáticamente": "名前を自動で検出して強調", "En directo": "ライブ", "Entrada de hoy": "今日のエントリー", "Entrar": "入る", "Estaciones automáticas": "季節を自動で切り替え", "Estación": "季節", "Etiquetas": "タグ", "Filtrar": "絞り込み", "Grabar": "録音", "Invierno": "冬", "Jardín": "庭", "Jardín de": "庭の名前", "Llovizna": "霧雨", "Lluvia": "雨", "Lluvia fuerte": "大雨", "Menciones en el diario": "日記での言及", "Música y sonidos": "音楽とサウンド", "Niebla": "霧", "Nieve": "雪", "Noche despejada": "晴れた夜", "Noche nublada": "曇りの夜", "Nombre": "名前", "Nombres": "名前の検出", "Nublado": "曇り", "Otoño": "秋", "Para saber el tiempo, Claude busca en la web solo el nombre de la ciudad, como mucho una vez cada hora. Nada de tu diario sale de aquí.": "天気を調べるために、Claude は都市名だけをウェブで検索します（多くても1時間に1回）。日記の内容は外に出ません。", "Persona": "人", "Personas": "人物", "Primavera": "春", "Quitar filtros": "絞り込みを解除", "Quitar muletillas": "つなぎ言葉を削除", "Reflexión": "内省", "Sin estaciones (verde)": "季節なし（緑）", "Soleado": "晴れ", "Sonido": "サウンド", "Tipo": "種類", "Tormenta": "雷雨", "Tu jardín": "あなたの庭", "Usar": "使う", "Verano": "夏", "Vista previa": "プレビュー", "Volumen": "音量", "Volver al jardín": "庭に戻る", "Ánimo": "気分", "↓ Instalar app": "↓ アプリをインストール", "■ Parar giro": "■ 回転を止める", "◐ Negro": "◐ 黒", "◑ Blanco": "◑ 白", "⟳ Girar": "⟳ 回転", "↗ Abrir app": "↗ アプリを開く", "Acercar": "拡大", "Alejar": "縮小", "Cambiar modo blanco / negro": "白／黒モードを切り替え", "Centrar el jardín": "庭を中央に", "Código": "コード", "Fecha de la entrada": "エントリーの日付", "Girar a la derecha": "右に回転", "Girar a la izquierda": "左に回転", "Jardín en 3D": "3Dの庭", "Jardín isométrico: cada planta es una entrada del diario": "アイソメトリックな庭：植物ひとつひとつが日記のエントリーです", "La planta de esta entrada": "このエントリーの植物", "Nuevo código": "新しいコード", "Planta de esta entrada en ASCII": "このエントリーの植物（ASCII）", "Repite el código": "コードをもう一度", "Texto de la entrada": "エントリーの本文", "Título de la entrada": "エントリーのタイトル", "Ánimo del 1 al 5": "気分（1〜5）", " día": "日", " días": "日", "Racha: ": "連続：", "Muy mal": "とても悪い", "Mal": "悪い", "Normal": "ふつう", "Bien": "良い", "Muy bien": "とても良い", "¿Qué ha sido lo mejor de hoy?": "今日いちばん良かったことは？", "¿Cómo te sientes ahora mismo?": "今の気分は？", "¿Qué te ha hecho sonreír hoy?": "今日、笑顔になれたことは？", "¿Qué te ronda la cabeza?": "頭の中にあることは？", "¿Qué has aprendido hoy?": "今日学んだことは？", "¿Qué agradeces de este día?": "今日感謝していることは？", "¿Qué te gustaría recordar de hoy?": "今日のことで覚えておきたいことは？", "Diario": "日記", " activo": "（選択中）", "Entradas": "エントリー", "Reflexiones": "内省の記録", "Nada con estos filtros.": "この条件に合うものはありません。", "Aún vacía.": "まだ空です。", "Sin nombre": "名前なし", "Sin título": "無題", "Persona · ": "人 · ", " apartado": " セクション", " apartados": " セクション", "Reflexión · ": "内省 · ", " palabra": " 語", " palabras": " 語", "¿Arrancar?": "抜きますか？", "Eliminar ": "削除 ", "Ánimo ": "気分 ", "Sin marcar": "未選択", "Quitar ": "削除 ", "Quitar": "削除", "añadir persona": "人を追加", "Guardado · ": "保存済み · ", "Subtítulo del apartado": "セクションの見出し", "¿Borrar?": "削除しますか？", "Borrar apartado": "セクションを削除", "Texto del apartado": "セクションの本文", "Aún no aparece en ninguna entrada.": "まだどのエントリーにも登場していません。", "Guardando…": "保存中…", "Guardado en este navegador": "このブラウザに保存済み", "Guardado solo en este navegador": "このブラウザにのみ保存", "Ya tenías la flor de ": "すでに花があります：", "No se ha dado permiso para el micrófono. Puedes escribir a mano.": "マイクの許可がありません。手入力できます。", "No se pudo empezar a grabar. Vuelve a intentarlo.": "録音を開始できませんでした。もう一度お試しください。", "Parar": "停止", "Escuchando…": "聞いています…", "No hay texto que ajustar.": "調整するテキストがありません。", "La puntuación ya estaba bien.": "句読点はすでに整っています。", "Puntuación ajustada.": "句読点を整えました。", "Se ha recuperado el texto original.": "元のテキストに戻しました。", "Copiado ✓": "コピーしました ✓", "Pulsa Cmd+C": "Cmd+C を押してください", " · Ánimo ": " · 気分 ", "La descarga no está disponible aquí; usa «Copiar».": "ここではダウンロードできません。「コピー」を使ってください。", "No se pudo descargar; usa «Copiar».": "ダウンロードできませんでした。「コピー」を使ってください。", "Planta tu entrada de hoy": "今日のエントリーを植えよう", " · reflexión": " · 内省", "Crea un código para proteger tu diario. Mínimo 4 caracteres.": "日記を守るコードを作ってください。4文字以上。", "Repítelo": "もう一度", "Guardar código": "コードを保存", "Introduce tu código para entrar.": "コードを入力してください。", "Cambia tu código.": "コードを変更します。", "Código actual": "現在のコード", "Repite el nuevo": "新しいコードをもう一度", "Código incorrecto.": "コードが違います。", "El código actual no es correcto.": "現在のコードが正しくありません。", "El código necesita al menos 4 caracteres.": "コードは4文字以上必要です。", "Los códigos no coinciden.": "コードが一致しません。", "soleado": "晴れ", "nublado": "曇り", "llovizna": "霧雨", "lluvia": "雨", "lluvia fuerte": "大雨", "tormenta": "雷雨", "nieve": "雪", "niebla": "霧", "viento": "強風", "noche despejada": "晴れた夜", "noche nublada": "曇りの夜", "Buscando…": "検索中…", "No encuentro esa ciudad.": "その都市が見つかりません。", " · no se pudo leer el tiempo ahora": " · 今は天気を取得できません", "No se pudo consultar. Revisa tu conexión.": "取得できませんでした。接続を確認してください。", "Buscar": "検索", "Copia de seguridad": "バックアップ", "Guardar copia": "コピーを保存", "Recuperar copia": "コピーを復元", "Solo se envía el nombre de la ciudad (y después sus coordenadas) al servicio meteorológico Open-Meteo. Nada de tu diario sale de este navegador.": "天気サービス Open-Meteo に送られるのは都市名（とその座標）だけです。日記の内容はこのブラウザから出ません。", "Todo se guarda solo en este navegador. Guarda una copia de vez en cuando.": "すべてこのブラウザにのみ保存されます。ときどきコピーを保存してください。", "Tus datos": "あなたのデータ", "¿Cómo te llamas?": "お名前は？", "Escribe tu nombre y crea un código para proteger tu diario. Mínimo 4 caracteres.": "名前を入力し、日記を守るコードを作ってください。4文字以上。", "Empezar mi jardín": "庭をはじめる", "Ese archivo no es una copia del jardín": "そのファイルは庭のコピーではありません", "Escribe tu nombre.": "名前を入力してください。", " entradas recuperadas": " 件のエントリーを復元しました", "Jardín Digital": "デジタルガーデン", "Seguir escribiendo hoy": "今日の続きを書く", "Idioma": "言語"}, "ca": {"0 palabras": "0 paraules", "Abrir diario →": "Obre el diari →", "Ajustar puntuación": "Ajusta la puntuació", "Ajuste del texto": "Ajust del text", "Ajustes": "Configuració", "Apartado": "Apartat", "Bloquear": "Bloqueja", "Bloquear diario": "Bloqueja el diari", "Cambiar código": "Canvia el codi", "Cancelar": "Cancel·la", "Cargando…": "Carregant…", "Cerrar": "Tanca", "Ciudad": "Ciutat", "Clima": "Temps", "Clima real": "Temps real", "Clima real en el jardín": "Temps real al jardí", "Convertir comandos dichos (punto, coma, nueva línea…)": "Converteix les ordres dites en castellà (punto, coma, nueva línea…)", "Copiar": "Copia", "Código de acceso": "Codi d'accés", "Desactivado, solo se resaltan los nombres que añadas a mano en cada entrada.": "Desactivat, només es ressalten els noms que afegeixis a mà a cada entrada.", "Descargar .txt": "Descarrega .txt", "Deshacer": "Desfés", "Detectar y resaltar nombres automáticamente": "Detecta i ressalta noms automàticament", "En directo": "En directe", "Entrada de hoy": "Entrada d'avui", "Entrar": "Entra", "Estaciones automáticas": "Estacions automàtiques", "Estación": "Estació", "Etiquetas": "Etiquetes", "Filtrar": "Filtra", "Grabar": "Grava", "Invierno": "Hivern", "Jardín": "Jardí", "Jardín de": "Jardí de", "Llovizna": "Plugim", "Lluvia": "Pluja", "Lluvia fuerte": "Pluja forta", "Menciones en el diario": "Mencions al diari", "Música y sonidos": "Música i sons", "Niebla": "Boira", "Nieve": "Neu", "Noche despejada": "Nit clara", "Noche nublada": "Nit ennuvolada", "Nombre": "Nom", "Nombres": "Noms", "Nublado": "Ennuvolat", "Otoño": "Tardor", "Para saber el tiempo, Claude busca en la web solo el nombre de la ciudad, como mucho una vez cada hora. Nada de tu diario sale de aquí.": "Per saber el temps, Claude només cerca al web el nom de la ciutat, com a molt un cop cada hora. Res del teu diari surt d'aquí.", "Persona": "Persona", "Personas": "Persones", "Primavera": "Primavera", "Quitar filtros": "Treu els filtres", "Quitar muletillas": "Treu les crosses", "Reflexión": "Reflexió", "Sin estaciones (verde)": "Sense estacions (verd)", "Soleado": "Assolellat", "Sonido": "So", "Tipo": "Tipus", "Tormenta": "Tempesta", "Tu jardín": "El teu jardí", "Usar": "Fes-la servir", "Verano": "Estiu", "Vista previa": "Previsualització", "Volumen": "Volum", "Volver al jardín": "Torna al jardí", "Ánimo": "Ànim", "↓ Instalar app": "↓ Instal·la l'app", "■ Parar giro": "■ Atura el gir", "◐ Negro": "◐ Negre", "◑ Blanco": "◑ Blanc", "⟳ Girar": "⟳ Gira", "↗ Abrir app": "↗ Obre l'app", "Acercar": "Apropa", "Alejar": "Allunya", "Cambiar modo blanco / negro": "Canvia el mode blanc / negre", "Centrar el jardín": "Centra el jardí", "Código": "Codi", "Fecha de la entrada": "Data de l'entrada", "Girar a la derecha": "Gira a la dreta", "Girar a la izquierda": "Gira a l'esquerra", "Jardín en 3D": "Jardí en 3D", "Jardín isométrico: cada planta es una entrada del diario": "Jardí isomètric: cada planta és una entrada del diari", "La planta de esta entrada": "La planta d'aquesta entrada", "Nuevo código": "Codi nou", "Planta de esta entrada en ASCII": "Planta d'aquesta entrada en ASCII", "Repite el código": "Repeteix el codi", "Texto de la entrada": "Text de l'entrada", "Título de la entrada": "Títol de l'entrada", "Ánimo del 1 al 5": "Ànim de l'1 al 5", " día": " dia", " días": " dies", "Racha: ": "Ratxa: ", "Muy mal": "Molt malament", "Mal": "Malament", "Normal": "Normal", "Bien": "Bé", "Muy bien": "Molt bé", "¿Qué ha sido lo mejor de hoy?": "Què ha estat el millor d'avui?", "¿Cómo te sientes ahora mismo?": "Com et sents ara mateix?", "¿Qué te ha hecho sonreír hoy?": "Què t'ha fet somriure avui?", "¿Qué te ronda la cabeza?": "Què et volta pel cap?", "¿Qué has aprendido hoy?": "Què has après avui?", "¿Qué agradeces de este día?": "Què agraeixes d'aquest dia?", "¿Qué te gustaría recordar de hoy?": "Què t'agradaria recordar d'avui?", "Diario": "Diari", " activo": " actiu", "Entradas": "Entrades", "Reflexiones": "Reflexions", "Nada con estos filtros.": "Res amb aquests filtres.", "Aún vacía.": "Encara buida.", "Sin nombre": "Sense nom", "Sin título": "Sense títol", "Persona · ": "Persona · ", " apartado": " apartat", " apartados": " apartats", "Reflexión · ": "Reflexió · ", " palabra": " paraula", " palabras": " paraules", "¿Arrancar?": "L'arrenco?", "Eliminar ": "Elimina ", "Ánimo ": "Ànim ", "Sin marcar": "Sense marcar", "Quitar ": "Treu ", "Quitar": "Treu", "añadir persona": "afegeix persona", "Guardado · ": "Desat · ", "Subtítulo del apartado": "Subtítol de l'apartat", "¿Borrar?": "Ho esborro?", "Borrar apartado": "Esborra l'apartat", "Texto del apartado": "Text de l'apartat", "Aún no aparece en ninguna entrada.": "Encara no apareix a cap entrada.", "Guardando…": "Desant…", "Guardado en este navegador": "Desat en aquest navegador", "Guardado solo en este navegador": "Desat només en aquest navegador", "Ya tenías la flor de ": "Ja tenies la flor de ", "No se ha dado permiso para el micrófono. Puedes escribir a mano.": "No s'ha donat permís per al micròfon. Pots escriure a mà.", "No se pudo empezar a grabar. Vuelve a intentarlo.": "No s'ha pogut començar a gravar. Torna-ho a provar.", "Parar": "Atura", "Escuchando…": "Escoltant…", "No hay texto que ajustar.": "No hi ha text per ajustar.", "La puntuación ya estaba bien.": "La puntuació ja estava bé.", "Puntuación ajustada.": "Puntuació ajustada.", "Se ha recuperado el texto original.": "S'ha recuperat el text original.", "Copiado ✓": "Copiat ✓", "Pulsa Cmd+C": "Prem Cmd+C", " · Ánimo ": " · Ànim ", "La descarga no está disponible aquí; usa «Copiar».": "La descàrrega no està disponible aquí; fes servir «Copia».", "No se pudo descargar; usa «Copiar».": "No s'ha pogut descarregar; fes servir «Copia».", "Planta tu entrada de hoy": "Planta l'entrada d'avui", " · reflexión": " · reflexió", "Crea un código para proteger tu diario. Mínimo 4 caracteres.": "Crea un codi per protegir el teu diari. Mínim 4 caràcters.", "Repítelo": "Repeteix-lo", "Guardar código": "Desa el codi", "Introduce tu código para entrar.": "Introdueix el teu codi per entrar.", "Cambia tu código.": "Canvia el teu codi.", "Código actual": "Codi actual", "Repite el nuevo": "Repeteix el nou", "Código incorrecto.": "Codi incorrecte.", "El código actual no es correcto.": "El codi actual no és correcte.", "El código necesita al menos 4 caracteres.": "El codi necessita almenys 4 caràcters.", "Los códigos no coinciden.": "Els codis no coincideixen.", "soleado": "assolellat", "nublado": "ennuvolat", "llovizna": "plugim", "lluvia": "pluja", "lluvia fuerte": "pluja forta", "tormenta": "tempesta", "nieve": "neu", "niebla": "boira", "viento": "vent", "noche despejada": "nit clara", "noche nublada": "nit ennuvolada", "Buscando…": "Cercant…", "No encuentro esa ciudad.": "No trobo aquesta ciutat.", " · no se pudo leer el tiempo ahora": " · ara no s'ha pogut llegir el temps", "No se pudo consultar. Revisa tu conexión.": "No s'ha pogut consultar. Revisa la connexió.", "Buscar": "Cerca", "Copia de seguridad": "Còpia de seguretat", "Guardar copia": "Desa una còpia", "Recuperar copia": "Recupera una còpia", "Solo se envía el nombre de la ciudad (y después sus coordenadas) al servicio meteorológico Open-Meteo. Nada de tu diario sale de este navegador.": "Només s'envia el nom de la ciutat (i després les seves coordenades) al servei meteorològic Open-Meteo. Res del teu diari surt d'aquest navegador.", "Todo se guarda solo en este navegador. Guarda una copia de vez en cuando.": "Tot es desa només en aquest navegador. Desa'n una còpia de tant en tant.", "Tus datos": "Les teves dades", "¿Cómo te llamas?": "Com et dius?", "Escribe tu nombre y crea un código para proteger tu diario. Mínimo 4 caracteres.": "Escriu el teu nom i crea un codi per protegir el teu diari. Mínim 4 caràcters.", "Empezar mi jardín": "Comença el meu jardí", "Ese archivo no es una copia del jardín": "Aquest fitxer no és una còpia del jardí", "Escribe tu nombre.": "Escriu el teu nom.", " entradas recuperadas": " entrades recuperades", "Jardín Digital": "Jardí Digital", "Seguir escribiendo hoy": "Continua escrivint avui", "Idioma": "Idioma"}};
-Object.assign(TR.en,{'Plegar menú':'Collapse menu','Desplegar menú':'Expand menu'});Object.assign(TR.ja,{'Plegar menú':'メニューを閉じる','Desplegar menú':'メニューを開く'});Object.assign(TR.ca,{'Plegar menú':'Plega el menú','Desplegar menú':'Desplega el menú'});
+Object.assign(TR.en,{'Sueño':'Dream','Sueños':'Dreams','Sueño · ':'Dream · ',' · sueño':' · dream','Bloquear':'Lock','Brillo retro':'Retro glow','Menú':'Menu','Plegar menú':'Collapse menu','Desplegar menú':'Expand menu'});Object.assign(TR.ja,{'Sueño':'夢','Sueños':'夢の記録','Sueño · ':'夢 · ',' · sueño':' · 夢','Bloquear':'ロック','Brillo retro':'レトロな光','Menú':'メニュー','Plegar menú':'メニューを閉じる','Desplegar menú':'メニューを開く'});Object.assign(TR.ca,{'Sueño':'Somni','Sueños':'Somnis','Sueño · ':'Somni · ',' · sueño':' · somni','Bloquear':'Bloqueja','Brillo retro':'Brillantor retro','Menú':'Menú','Plegar menú':'Plega el menú','Desplegar menú':'Desplega el menú'});
 const T=s=>{const d=TR[LANG];return d&&d[s]!=null?d[s]:s};
 const LOC=()=>({es:'es-ES',en:'en-GB',ja:'ja-JP',ca:'ca-ES'})[LANG];
 function JDE(n){return LANG==='en'?n+"'s Garden":LANG==='ja'?n+'の庭':LANG==='ca'?(/^[aeiouàèéíïòóúüh]/i.test(n)?"Jardí d'":'Jardí de ')+n:'Jardín de '+n}
@@ -438,7 +450,7 @@ function traducirDOM(){
  for(const at of ['aria-label','placeholder','title'])document.querySelectorAll('['+at+']').forEach(e=>{if(e.closest('#lista,#apartados,#menciones,#tags,#noms'))return;const t=e.getAttribute(at),k=e['__k'+at]&&e['__v'+at]===t?e['__k'+at]:CLAVES.has(t)?t:TR_REV.get(t);if(k==null)return;const nv=T(k);e['__k'+at]=k;e['__v'+at]=nv;e.setAttribute(at,nv)});
 }
 function aplicarIdioma(){document.documentElement.lang=LANG;traducirDOM();
- for(const f of [()=>render(),()=>{if(activa)pintar()},()=>tagsUI(),()=>racha(),()=>textoClima(),()=>nombreApp()])try{f()}catch(e){}
+ for(const f of [()=>render(),()=>{if(activa)pintar()},()=>tagsUI(),()=>racha(),()=>textoClima(),()=>nombreApp(),()=>botonMenu()])try{f()}catch(e){}
  traducirDOM();try{J.sucio=true}catch(e){}}
 
 const $=s=>document.querySelector(s);
@@ -592,7 +604,7 @@ const palabras=s=>(s.trim().match(/\S+/g)||[]).length;
 const tipoDe=n=>n.tipo||'diario';
 const pal=n=>palabras(n.texto||'')+(n.apartados||[]).reduce((t,a)=>t+palabras(a.texto||''),0);
 const apCon=n=>(n.apartados||[]).filter(a=>(a.texto||'').trim()||(a.titulo||'').trim()).length;
-const ICT={reflexion:",*'",persona:'*o*'};
+const ICT={reflexion:",*'",persona:'*o*',sueno:'-*-'};
 const orden=()=>Object.values(notas).sort((a,b)=>b.creada-a.creada);
 const color=a=>a?`var(--a${a})`:'var(--ink)';
 function local(){try{localStorage.setItem('jardin',JSON.stringify(notas))}catch(e){}}
@@ -618,7 +630,7 @@ function nombresDe(n){const no=new Set((n.noNombres||[]).map(baja)),m=new Map();
  if(nombresAuto)for(const x of conocidos())if(!no.has(baja(x))&&!m.has(baja(x))&&aparece(x,n.texto))m.set(baja(x),x);
  return [...m.values()]}
 function nombresTodos(){const m=new Map();for(const n of Object.values(notas))for(const x of [...nombresDe(n),...(tipoDe(n)==='persona'&&(n.titulo||'').trim()?[n.titulo.trim()]:[])])if(!m.has(baja(x)))m.set(baja(x),x);return [...m.values()].sort((a,b)=>a.localeCompare(b,'es'))}
-function iconoN(n){const tp=tipoDe(n);if(tp==='diario')return icono(n.animo);const i=document.createElement('span');i.className='ico '+(tp==='persona'?'tp':'tr');i.textContent=ICT[tp];return i}
+function iconoN(n){const tp=tipoDe(n);if(tp==='diario')return icono(n.animo);const i=document.createElement('span');i.className='ico '+(tp==='persona'?'tp':tp==='sueno'?'ts':'tr');i.textContent=ICT[tp];return i}
 function icono(a){const i=document.createElement('span');i.className='ico a'+(a||0);i.textContent=ICON[a||0];if(a)i.style.setProperty('--c',`var(--a${a})`);return i}
 function chipsFiltro(box,items,set,cls,txt){
  box.innerHTML='';
@@ -629,7 +641,7 @@ function filtros(){
  const tags=etiquetasTodas(),noms=nombresTodos(),bt=new Set(tags.map(baja)),bn=new Set(noms.map(baja));
  for(const t of [...fT])if(!bt.has(t))fT.delete(t);for(const x of [...fN])if(!bn.has(x))fN.delete(x);
  $('#filtros').hidden=!Object.keys(notas).length;
- chipsFiltro($('#fTipo'),['diario','reflexion','persona'],fTi,'',t=>({diario:T('Diario'),reflexion:T('Reflexión'),persona:T('Persona')})[t]);
+ chipsFiltro($('#fTipo'),['diario','reflexion','sueno','persona'],fTi,'',t=>({diario:T('Diario'),reflexion:T('Reflexión'),sueno:T('Sueño'),persona:T('Persona')})[t]);
  chipsFiltro($('#fAnimo'),[1,2,3,4,5],fA,'fa',i=>ICON[i]);
  [...$('#fAnimo').children].forEach((b,i)=>{b.style.setProperty('--c',`var(--a${i+1})`);b.title=ANIMOS[i+1]});
  $('#gTag').hidden=!tags.length;chipsFiltro($('#fTag'),tags.map(baja),fT,'',t=>'{ '+tags.find(x=>baja(x)===t)+' }');
@@ -646,25 +658,31 @@ function pasa(n){
  if(fN.size&&!nombresDe(n).some(x=>fN.has(baja(x)))&&!(tipoDe(n)==='persona'&&fN.has(baja((n.titulo||'').trim()))))return false;
  return true;
 }
+let SECPLEG=new Set();try{SECPLEG=new Set(JSON.parse(localStorage.getItem('jardin-secciones')||'[]'))}catch(e){}
 function render(){
  filtros();
  const arr=orden().filter(pasa),hay=fA.size+fT.size+fN.size+fTi.size;
  lista.innerHTML='';
- const SECS=[['diario',T('Entradas')],['reflexion',T('Reflexiones')],['persona',T('Personas')]];
+ const SECS=[['diario',T('Entradas')],['reflexion',T('Reflexiones')],['sueno',T('Sueños')],['persona',T('Personas')]];
  let activaLi=null;
  for(const [tp,nom] of SECS){
   let grupo=arr.filter(n=>tipoDe(n)===tp);
   if(tp==='persona')grupo.sort((a,b)=>(a.titulo||'').localeCompare(b.titulo||'','es'));
   if(fTi.size&&!fTi.has(tp))continue;
   const sec=document.createElement('li');sec.className='sec';
-  const h=document.createElement('div');h.className='secT';const hb=document.createElement('b');hb.textContent=nom;const hc=document.createElement('span');hc.textContent=grupo.length;h.append(hb,hc);
+  const h=document.createElement('div');h.className='secT';const hb=document.createElement('b');hb.textContent=nom;const hc=document.createElement('span');hc.textContent=grupo.length;
+  const fl=document.createElement('i');fl.className='flecha';fl.textContent=SECPLEG.has(tp)?'▸':'▾';hb.append(' ',fl);h.append(hb,hc);
+  if(SECPLEG.has(tp))sec.classList.add('plegada');
+  h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded',String(!SECPLEG.has(tp)));
+  h.onclick=()=>{son('clic');SECPLEG.has(tp)?SECPLEG.delete(tp):SECPLEG.add(tp);try{localStorage.setItem('jardin-secciones',JSON.stringify([...SECPLEG]))}catch(e){}render()};
+  h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();h.onclick()}};
   const ul=document.createElement('ul');ul.className='caja';ul.setAttribute('aria-label',nom);
   if(!grupo.length){const v=document.createElement('li');v.className='vacio';v.textContent=hay?T('Nada con estos filtros.'):T('Aún vacía.');ul.append(v)}
   for(const n of grupo){
    const li=document.createElement('li');if(n.id===activa){li.className='on';activaLi=li}
   const t=document.createElement('button');t.className='tab';
   const tp=tipoDe(n);const b=document.createElement('b');b.textContent=n.titulo||(tp==='persona'?T('Sin nombre'):T('Sin título'));
-  const s=document.createElement('span');const w=palabras(n.texto||''),k=apCon(n);s.textContent=tp==='persona'?T('Persona · ')+k+(k===1?T(' apartado'):T(' apartados')):(tp==='reflexion'?T('Reflexión · '):'')+fechaTab(n.creada)+' · '+w+(w===1?T(' palabra'):T(' palabras'));
+  const s=document.createElement('span');const w=palabras(n.texto||''),k=apCon(n);s.textContent=tp==='persona'?T('Persona · ')+k+(k===1?T(' apartado'):T(' apartados')):(tp==='reflexion'?T('Reflexión · '):tp==='sueno'?T('Sueño · '):'')+fechaTab(n.creada)+' · '+w+(w===1?T(' palabra'):T(' palabras'));
   t.append(iconoN(n),b,s);t.onclick=()=>abrir(n.id);t.title=n.animo?ANIMOS[n.animo]:'';
   const d=document.createElement('button');d.className='del'+(borrando===n.id?' ask':'');
   d.textContent=borrando===n.id?T('¿Arrancar?'):'×';d.setAttribute('aria-label',T('Eliminar ')+(n.titulo||'entrada'));
@@ -755,7 +773,7 @@ function pintar(){
  previo=null;$('#deshacer').disabled=true;aviso.textContent='';
  animoUI();tagsUI();espejo(true);
  const tp=n?tipoDe(n):'diario',mn=$('main');
- mn.classList.toggle('persona',tp==='persona');mn.classList.toggle('reflexion',tp==='reflexion');
+ mn.classList.toggle('persona',tp==='persona');mn.classList.toggle('reflexion',tp==='reflexion');mn.classList.toggle('sueno',tp==='sueno');
  $('#pPersona').hidden=tp!=='persona';
  if(tp==='persona'){pintarPersona();const k=apCon(n);$('#cuenta').textContent=k+(k===1?T(' apartado'):T(' apartados'))}
 }
@@ -788,7 +806,7 @@ function menciones(n){
  const arr=nom?orden().filter(x=>tipoDe(x)!=='persona'&&(aparece(nom,x.texto)||nombresDe(x).some(y=>baja(y)===baja(nom)))):[];
  if(!arr.length){const li=document.createElement('li');li.className='vacio';li.textContent=nom?T('Aún no aparece en ninguna entrada.'):'—';ul.append(li);return}
  for(const x of arr){const li=document.createElement('li'),b=document.createElement('button');
-  const t=document.createElement('span');t.textContent=x.titulo||(tipoDe(x)==='reflexion'?T('Reflexión'):T('Sin título'));
+  const t=document.createElement('span');t.textContent=x.titulo||(tipoDe(x)==='reflexion'?T('Reflexión'):tipoDe(x)==='sueno'?T('Sueño'):T('Sin título'));
   const f=document.createElement('span');f.textContent=fechaTab(x.creada);
   b.append(iconoN(x),t,f);b.onclick=()=>abrir(x.id);li.append(b);ul.append(li)}
 }
@@ -847,6 +865,7 @@ $('#fecha').onchange=e=>{
 $('#nueva').onclick=()=>{const h=orden().find(n=>tipoDe(n)==='diario'&&dia(n.creada)===dia(Date.now()));if(h){abrir(h.id);texto.focus()}else nueva('diario')};
 $('#nuevaRef').onclick=()=>nueva('reflexion');
 $('#nuevaPer').onclick=()=>nueva('persona');
+$('#nuevaSue').onclick=()=>nueva('sueno');
 
 const raiz=document.documentElement,btnsTema=[...document.querySelectorAll('.temaBtn')];
 let modo=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
@@ -1153,7 +1172,8 @@ function florPersona(n,base,r){
 }
 function e2(r,a,b){return a+r()*(b-a)}
 function construir(){
- const arr=orden().reverse(),hoy=new Set(arr.filter(n=>tipoDe(n)==='diario').map(n=>dia(n.creada))).has(dia(Date.now()));
+ const arr=orden().reverse().filter(n=>tipoDe(n)!=='sueno'),hoy=new Set(arr.filter(n=>tipoDe(n)==='diario').map(n=>dia(n.creada))).has(dia(Date.now()));
+ J.suenos=orden().filter(n=>tipoDe(n)==='sueno');
  const pos=espiral(arr.length+1);
  J.modelos=arr.map((n,i)=>modelo(n,pos[i]));
  J.hoy=hoy?null:pos[arr.length];
@@ -1188,7 +1208,8 @@ function colorTip(c,k,M,P){
  const dk=modo==='dark',bl=dk?'#f5f5f0':'#9a9a9a',hoja=c===','||c==="'";
  if(M.pal==='reflexion')return hoja?bl:elige(P.flores,P,k);
  if(M.pal==='persona'){const G=M.gen;if(!G||G.hojas.includes(c))return elige(P.hoja,P,k);const x=hsh(G.sem,k+3);return x<G.blanco?bl:x<G.blanco+.3?P.acento:elige(P.flores,P,k)}
- return hoja?elige(P.hoja,P,k):elige(P.flores,P,k);
+ // en otoño, algunas flores blancas entre las rojas y naranjas (como en las plantas de las personas)
+ return hoja?elige(P.hoja,P,k):(EST()==='otono'&&hsh(P.seed,k+29)<.4?bl:elige(P.flores,P,k));
 }
 function colTip(c,co,cf,hov,pl){if(hov)return cf;const dk=modo==='dark',bl=dk?'#f5f5f0':'#9a9a9a';
  if(pl==='reflexion'){if(c===','||c==="'")return bl;return cf}
@@ -1233,9 +1254,59 @@ function efectosClima(c,t,mute,P,E){
  if(est==='niebla'){for(let i=0;i<46;i++){const y=(.22+.62*((i*37)%46)/46)*H,x=((i*131+t*.012*(1+i%3))%(W+200))-100;for(let k=0;k<6;k++)pon(x+k*cw,y,'~',suave)}}
  // estrellas según la hora: más cuanto más oscuro, menos si hay nubes
  if(c.noche>.02){const N=Math.round((8+52*c.noche)*(1-.75*Math.min(100,c.nubes||0)/100)),col=dk?'#e9e9e9':'#9a9a9a',ac=acentoHex(),y0=118,y1=Math.max(y0+60,H*.42);
-  for(let i=0;i<N;i++){const x=hsh(i,71)*W,y=y0+hsh(i,72)*(y1-y0);if(x<480&&y<150)continue;const sg=Math.sin(t/(1100+hsh(i,73)*2400)+i*1.7);if(sg<-.6)continue;pon(x,y,sg>.4?'*':'+',i%9===4?ac:col)}}
+  for(let i=0;i<N;i++){const x=hsh(i,71)*W,y=y0+hsh(i,72)*(y1-y0);if(x<480&&y<150)continue;const sg=Math.sin(t/(1100+hsh(i,73)*2400)+i*1.7);if(sg<-.6)continue;pon(x,y,sg>.4?'*':'+',col)}}
 }
 if(document.fonts)document.fonts.load('300 13px "DM Mono"').then(()=>{J.sucio=true;PL.firma=''}).catch(()=>{});
+// Brillo retro: una copia pequeña y desenfocada del dibujo se pinta detrás de los caracteres
+let brilloOn=true;try{brilloOn=localStorage.getItem('jardin-brillo')!=='no'}catch(e){}
+document.body.classList.toggle('brillo',brilloOn);
+const GLc=document.createElement('canvas'),GLx=GLc.getContext('2d');
+function brillo(c,x){
+ if(!brilloOn||!c.width||!c.height)return;const dk=modo==='dark',w=Math.max(1,Math.ceil(c.width/3)),h=Math.max(1,Math.ceil(c.height/3));
+ if(GLc.width!==w||GLc.height!==h){GLc.width=w;GLc.height=h}
+ GLx.setTransform(1,0,0,1,0,0);GLx.clearRect(0,0,w,h);GLx.imageSmoothingEnabled=true;
+ if('filter' in GLx)GLx.filter=dk?'blur(1.6px)':'blur(1.2px)';GLx.drawImage(c,0,0,w,h);if('filter' in GLx)GLx.filter='none';
+ x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-over';x.imageSmoothingEnabled=true;
+ x.globalAlpha=dk?.9:.42;x.drawImage(GLc,0,0,c.width,c.height);
+ if(dk){x.globalAlpha=.35;x.drawImage(GLc,-2,-2,c.width+4,c.height+4)}
+ x.restore();
+}
+// Brillo en las líneas y bloques de la página (bordes, botones, barras negras…)
+let brilloT=null;
+function brilloDOM(){
+ brilloT=null;
+ const trans=c=>!c||c==='transparent'||/rgba\([^)]*,\s*0\)$/.test(c),bodyBg=getComputedStyle(document.body).backgroundColor,gl=c=>'color-mix(in srgb,'+c+' 45%,transparent)';
+ for(const el of document.body.querySelectorAll('*')){
+  if(/^(CANVAS|SCRIPT|STYLE|OPTION|BR|DATALIST|TEMPLATE)$/.test(el.tagName))continue;
+  if(el.__bs==null)el.__bs=el.style.boxShadow||'';
+  if(!brilloOn){el.style.boxShadow=el.__bs;continue}
+  const cs=getComputedStyle(el);if(cs.display==='none'){continue}
+  const ld=(w,c)=>parseFloat(w)>0&&cs.borderStyle!=='none'&&!trans(c)?c:null;
+  const t=ld(cs.borderTopWidth,cs.borderTopColor),r=ld(cs.borderRightWidth,cs.borderRightColor),b=ld(cs.borderBottomWidth,cs.borderBottomColor),l=ld(cs.borderLeftWidth,cs.borderLeftColor),sh=[];
+  if(t&&r&&b&&l&&t===r&&r===b&&b===l)sh.push('0 0 6px '+gl(t),'inset 0 0 4px '+gl(t));
+  else{if(t)sh.push('0 -3px 5px -3px '+gl(t),'inset 0 3px 5px -3px '+gl(t));if(b)sh.push('0 3px 5px -3px '+gl(b),'inset 0 -3px 5px -3px '+gl(b));
+   if(l)sh.push('-3px 0 5px -3px '+gl(l),'inset 3px 0 5px -3px '+gl(l));if(r)sh.push('3px 0 5px -3px '+gl(r),'inset -3px 0 5px -3px '+gl(r))}
+  const bg=cs.backgroundColor;if(!trans(bg)&&bg!==bodyBg)sh.push('0 0 8px '+gl(bg));
+  const v=sh.join(',');el.style.boxShadow=v?(v+(el.__bs?','+el.__bs:'')):el.__bs;
+ }
+}
+function pideBrillo(){if(!brilloT)brilloT=setTimeout(()=>requestAnimationFrame(brilloDOM),120)}
+new MutationObserver(ms=>{if(ms.every(m=>{const t=m.target.nodeType===1?m.target:m.target.parentElement;return t&&t.closest&&t.closest('#texto,.aTxt,#cv,#cvP,#etiq')}))return;pideBrillo()}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','open']});
+new MutationObserver(pideBrillo).observe(document.documentElement,{attributes:true,attributeFilter:['data-modo','style','class']});
+addEventListener("resize",pideBrillo);pideBrillo();
+// Noche: por el clima de la ciudad si está activo; si no, por la hora
+function esNoche(){const c=climaActual();if(c)return c.noche>.5;const h=new Date().getHours();return h>=20||h<7}
+// Estrellas de los sueños: pequeñas, fijas en el cielo como las demás, en naranja y solo de noche
+function dibujaSuenos(P,put,E,t){
+ if(!J.suenos||!J.suenos.length||!esNoche())return;
+ const dk=modo==='dark',na=dk?'#ff9f43':'#c8641a',cl=dk?'#ffc47a':'#e07a1f',y0=118,y1=Math.max(y0+60,H*.42);
+ for(const n of J.suenos){
+  const sd=[...n.id].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7);
+  let x=24+hsh(sd,1)*(W-48),y=y0+hsh(sd,2)*(y1-y0);if(x<480&&y<150)y=150+hsh(sd,5)*(y1-150);
+  const hov=J.hover===n.id,brilla=Math.sin(t/(900+hsh(sd,4)*900)+sd)>-.2,c=hov?(dk?'#fff':'#000'):null;
+  put(x-cw,y,-1e6,'-',c||na,n.id);put(x,y,-1e6,brilla?'*':'+',c||cl,n.id);put(x+cw,y,-1e6,'-',c||na,n.id);
+ }
+}
 function dibujar(){
  if(!J.modelos)construir();
  const dpr=devicePixelRatio||1,rc=cv.getBoundingClientRect();
@@ -1260,6 +1331,7 @@ function dibujar(){
   for(const [a,b] of M.segs)linea(T(a),T(b),co,M.id);
   if(g>.8)M.tips.forEach(([p,c],k)=>{const q=T(p);put(q[0],q[1],q[2]-.05,c,hov?ink:colorTip(c,k,M,Pc),M.id)})
  }
+ dibujaSuenos(P,put,E,t);
  if(J.hoy){const x=J.hoy[0]*C,z=J.hoy[1]*C;const a=P(x,0,z),b=P(x,.45,z);linea(a,b,mute,'hoy',':');const q=P(x,.6,z);put(q[0],q[1],q[2],'?',acento,'hoy')}
  // suelo reticulado: solo en celdas libres
  const fl=(a,b,c)=>{const dx=b[0]-a[0],dy=b[1]-a[1],n=Math.ceil(Math.max(Math.abs(dx)/cw,Math.abs(dy)/ch)*.55)+1;for(let i=0;i<=n;i++){const px=a[0]+dx*i/n,py=a[1]+dy*i/n,cl=Math.floor(px/cw),rw=Math.floor(py/ch);if(cl<0||rw<0||cl>=cols||rw>=rows)continue;const k=rw*cols+cl;if(!CH[k]){CH[k]=c;CO[k]=mute}}};
@@ -1270,6 +1342,7 @@ function dibujar(){
  cx.clearRect(0,0,W,H);cx.textBaseline='top';
  const gr=modo==='dark'?0:.32;cx.lineWidth=gr;cx.lineJoin='round';
  for(let i=0;i<N;i++){if(!CH[i])continue;const x=(i%cols)*cw,y=Math.floor(i/cols)*ch;cx.fillStyle=CO[i];cx.fillText(CH[i],x,y);if(gr){cx.strokeStyle=CO[i];cx.strokeText(CH[i],x,y)}}
+ brillo(cv,cx);
  J.sucio=false;
 }
 // ===== Planta de la entrada (gira sola) =====
@@ -1279,6 +1352,12 @@ function abiertoDiario(){return !document.body.classList.contains('bloqueado')&&
 function plantaEntrada(){
  const n=notas[activa];
  if(!n){cP.clearRect(0,0,cvP.width,cvP.height);return}
+ if(tipoDe(n)==='sueno'){const dpr=devicePixelRatio||1,rc=cvP.getBoundingClientRect();if(!rc.width)return;
+  if(cvP.width!==Math.round(rc.width*dpr)||cvP.height!==Math.round(rc.height*dpr)){cvP.width=rc.width*dpr;cvP.height=rc.height*dpr}
+  cP.setTransform(dpr,0,0,dpr,0,0);cP.clearRect(0,0,rc.width,rc.height);cP.font='300 24px "DM Mono",ui-monospace,monospace';cP.textBaseline='middle';cP.textAlign='center';
+  const dk=modo==='dark',f=['-*-'],lh=24,y0=rc.height*.45-(f.length-1)/2*lh,br=Math.sin(performance.now()/700)>.2;
+  f.forEach((l,r)=>{let t2=l;if(!br)t2=t2.replace('*','+');cP.fillStyle=dk?'#ff9f43':'#c8641a';cP.fillText(t2,rc.width/2,y0+r*lh)});
+  cP.textAlign='start';cP.textBaseline='top';brillo(cvP,cP);PL.firma='';return}
  const firma=n.id+'|'+(tipoDe(n)==='persona'?Math.round(sobrePersona(n).W):pal(n))+'|'+apCon(n)+'|'+tipoDe(n)+'|'+(n.animo||0)+'|'+modo+'|'+EST();
  if(firma!==PL.firma){PL.firma=firma;PL.m=modelo(n,[0,0]);PL.m.x=0;PL.m.z=0;
   let R=.3,Hm=.3;for(const sg of PL.m.segs)for(const q of sg){R=Math.max(R,Math.hypot(q[0],q[2]));Hm=Math.max(Hm,q[1])}for(const [q] of PL.m.tips){R=Math.max(R,Math.hypot(q[0],q[2]));Hm=Math.max(Hm,q[1])}PL.R=Math.max(R,tipoDe(n)==='persona'?.5:.9);PL.H=Math.max(Hm,tipoDe(n)==='persona'?1.1:2.6)}
@@ -1298,6 +1377,7 @@ function plantaEntrada(){
  cP.clearRect(0,0,W2,H2);cP.textBaseline='top';
  const gr=modo==='dark'?0:.32;cP.lineWidth=gr;cP.lineJoin='round';
  for(let i=0;i<N;i++){if(!CHs[i])continue;const x=(i%cols2)*cw2,y=Math.floor(i/cols2)*ch2;cP.fillStyle=COs[i];cP.fillText(CHs[i],x,y);if(gr){cP.strokeStyle=COs[i];cP.strokeText(CHs[i],x,y)}}
+ brillo(cvP,cP);
 }
 let arrP=null,ultP=0;
 cvP.addEventListener('pointerdown',e=>{arrP={x:e.clientX,a:PL.a};cvP.setPointerCapture(e.pointerId);cvP.classList.add('drag')});
@@ -1310,6 +1390,7 @@ function bucle(){
   if(J.auto&&!arrastre){J.a+=.0009;J.sucio=true}
   if(Object.keys(J.crece).length)J.sucio=true;
   {const cA=climaActual();if(cA&&(cA.estado!=='despejado'||cA.noche>.02))J.sucio=true}
+  if(J.suenos&&J.suenos.length&&esNoche())J.sucio=true;
   if(J.sucio)dibujar();
  }
  requestAnimationFrame(bucle);
@@ -1323,7 +1404,7 @@ cv.addEventListener('pointermove',e=>{
  if(arrastre){const dx=e.clientX-arrastre.x,dy=e.clientY-arrastre.y;if(Math.abs(dx)+Math.abs(dy)>4){arrastre.mov=true;cv.classList.add('drag');if(arrastre.mover){J.px=arrastre.px+dx;J.py=arrastre.py+dy}else J.a=arrastre.a-dx*.008;J.sucio=true}}
  const o=arrastre&&arrastre.mov?null:celda(e);
  if(o!==J.hover){J.hover=o;J.sucio=true;cv.classList.toggle('sobre',!!o);if(o)son('hover',o)}
- if(o){const n=notas[o];{const tp=n&&tipoDe(n),k=n&&apCon(n);etiq.textContent=o==='hoy'?T('Planta tu entrada de hoy'):tp==='persona'?(n.titulo||T('Sin nombre'))+' · '+k+(k===1?T(' apartado'):T(' apartados')):tp==='reflexion'?(n.titulo||T('Reflexión'))+T(' · reflexión'):(n.titulo||fechaTab(n.creada))+(n.animo?' · '+ICON[n.animo].trim()+' '+ANIMOS[n.animo].toLowerCase():'')}etiq.style.left=e.clientX+'px';etiq.style.top=e.clientY+'px';etiq.hidden=false}else etiq.hidden=true;
+ if(o){const n=notas[o];{const tp=n&&tipoDe(n),k=n&&apCon(n);etiq.textContent=o==='hoy'?T('Planta tu entrada de hoy'):tp==='persona'?(n.titulo||T('Sin nombre'))+' · '+k+(k===1?T(' apartado'):T(' apartados')):tp==='reflexion'?(n.titulo||T('Reflexión'))+T(' · reflexión'):tp==='sueno'?(n.titulo||T('Sueño'))+T(' · sueño'):(n.titulo||fechaTab(n.creada))+(n.animo?' · '+ICON[n.animo].trim()+' '+ANIMOS[n.animo].toLowerCase():'')}etiq.style.left=e.clientX+'px';etiq.style.top=e.clientY+'px';etiq.hidden=false}else etiq.hidden=true;
 });
 cv.addEventListener('pointerup',e=>{const a=arrastre;arrastre=null;cv.classList.remove('drag');
  if(a&&!a.mov){const o=celda(e);if(o==='hoy')entrarHoy();else if(o){abrir(o);vista('diario')}}
@@ -1475,16 +1556,25 @@ let nomJardin='';try{nomJardin=localStorage.getItem('jardin-nombre')||''}catch(e
 function nombreApp(){const t=nomJardin?JDE(nomJardin):T('Jardín Digital');document.querySelectorAll('.nomApp').forEach(e=>e.textContent=t);document.title=t}
 nombreApp();
 const ajEl=$('#ajustes');let ajVuelta=null;
-// Menú de la izquierda plegable
-const appEl=document.querySelector('.app'),plegBtn=$('#plegar');
-function plegar(si){appEl.classList.toggle('plegado',si);plegBtn.textContent=si?'▸':'▾';plegBtn.setAttribute('aria-expanded',String(!si));plegBtn.setAttribute('aria-label',T(si?'Desplegar menú':'Plegar menú'));try{localStorage.setItem('jardin-menu',si?'plegado':'abierto')}catch(e){}requestAnimationFrame(()=>{try{alto()}catch(e){}})}
-plegBtn.onclick=()=>{son('clic');plegar(!appEl.classList.contains('plegado'))};
-try{if(localStorage.getItem('jardin-menu')==='plegado')plegar(true)}catch(e){}
+// Menú de la izquierda: plegable en escritorio, desplegable en el móvil
+const appEl=document.querySelector('.app'),plegBtn=$('#plegar'),MOV=matchMedia('(max-width:760px)');
+function botonMenu(){
+ if(MOV.matches){const ab=appEl.classList.contains('menuAbierto');plegBtn.textContent=T('Menú')+(ab?' ▴':' ▾');plegBtn.setAttribute('aria-expanded',String(ab));plegBtn.setAttribute('aria-label',T(ab?'Plegar menú':'Desplegar menú'))}
+ else{const si=appEl.classList.contains('plegado');plegBtn.textContent=si?'▸':'▾';plegBtn.setAttribute('aria-expanded',String(!si));plegBtn.setAttribute('aria-label',T(si?'Desplegar menú':'Plegar menú'))}
+}
+function plegar(si){appEl.classList.toggle('plegado',si);try{localStorage.setItem('jardin-menu',si?'plegado':'abierto')}catch(e){}botonMenu();requestAnimationFrame(()=>{try{alto()}catch(e){}})}
+function menuMovil(ab){appEl.classList.toggle('menuAbierto',ab);botonMenu()}
+plegBtn.onclick=e=>{e.stopPropagation();son('clic');if(MOV.matches)menuMovil(!appEl.classList.contains('menuAbierto'));else plegar(!appEl.classList.contains('plegado'))};
+document.querySelector('.menuCuerpo').addEventListener('click',e=>{if(MOV.matches&&e.target.closest('#lista .tab, .acciones button, #lista li:not(.sec)>button:not(.del)'))setTimeout(()=>menuMovil(false),0)});
+document.addEventListener('click',e=>{if(MOV.matches&&appEl.classList.contains('menuAbierto')&&!e.target.closest('aside'))menuMovil(false)});
+MOV.addEventListener('change',()=>{appEl.classList.remove('menuAbierto');botonMenu()});
+try{if(localStorage.getItem('jardin-menu')==='plegado')appEl.classList.add('plegado')}catch(e){}
+botonMenu();
 function abrirAjustes(){ajVuelta=document.activeElement;
  $('#ajSon').checked=sonOn;$('#ajVol').value=Math.round(volumen*100);$('#ajVol').disabled=!sonOn;
  $('#ajEstAuto').checked=estFija==='auto';$('#ajEstFila').hidden=estFija==='auto';$('#ajEst').value=estFija==='auto'?estacionHoy():estFija;
  $('#ajIdioma').value=LANG;$('#ajClima').checked=CL.on;$('#ajCiudadFila').hidden=!CL.on;$('#ajCiudad').value=CL.ciudad?CL.ciudad.nombre:'';$('#ajClimaTxt').textContent=CL.on&&CL.ciudad?CL.ciudad.nombre+(CL.ciudad.pais?', '+CL.ciudad.pais:''):'';$('#ajPrueba').value=climaPrueba;
- $('#ajNom').checked=nombresAuto;$('#ajNombre').value=nomJardin;
+ $('#ajBrillo').checked=brilloOn;$('#ajNom').checked=nombresAuto;$('#ajNombre').value=nomJardin;
  ajEl.hidden=false;$('#ajCerrar').focus();son('clic')}
 function cerrarAjustes(){ajEl.hidden=true;if(ajVuelta&&ajVuelta.focus)ajVuelta.focus()}
 document.querySelectorAll('.ajBtn').forEach(b=>b.onclick=abrirAjustes);
@@ -1497,6 +1587,7 @@ $('#ajVol').onchange=()=>son('etiqueta');
 function ponEst(v){estFija=v;setTimeout(aplicarTema);try{localStorage.setItem('jardin-estacion',v)}catch(x){}J.modelos=null;J.sucio=true;PL.firma=''}
 $('#ajEstAuto').onchange=e=>{$('#ajEstFila').hidden=e.target.checked;ponEst(e.target.checked?'auto':$('#ajEst').value)};
 $('#ajEst').onchange=e=>ponEst(e.target.value);
+$('#ajBrillo').onchange=e=>{brilloOn=e.target.checked;document.body.classList.toggle('brillo',brilloOn);try{localStorage.setItem('jardin-brillo',brilloOn?'si':'no')}catch(x){}J.sucio=true;PL.firma='';son('ajuste')};
 $('#ajNom').onchange=e=>{nombresAuto=e.target.checked;try{localStorage.setItem('jardin-nombres-auto',nombresAuto?'on':'off')}catch(x){}render();tagsUI();espejo(true)};
 $('#ajNombre').oninput=e=>{nomJardin=e.target.value.trim().slice(0,30);try{localStorage.setItem('jardin-nombre',nomJardin)}catch(x){}nombreApp()};
 $('#exportar').onclick=()=>{const d=new Date(),z=x=>String(x).padStart(2,'0');descargar(JSON.stringify({app:'jardin',version:2,nombre:nomJardin,guardado:Date.now(),entradas:Object.values(notas)},null,1),'jardin-copia-'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'.json','application/json')};
@@ -1528,5 +1619,39 @@ $('#ajIdioma').onchange=ev=>{LANG=ev.target.value;try{localStorage.setItem('jard
 aplicarIdioma();
 }
 </script>
+<style>
+.menuCuerpo{display:contents}
+@media(max-width:760px){
+ .app,.app.plegado{grid-template-columns:minmax(0,1fr)!important}
+ aside{position:sticky!important;top:0;z-index:40;background:var(--bg);max-height:none!important;border-right:0!important;border-bottom:1px solid var(--line)!important}
+ .brand{padding:10px 16px!important;border-bottom:0!important;justify-content:space-between}
+ .brand h1{font-size:21px!important}
+ #plegar{border:1px solid var(--ink)!important;color:var(--ink)!important;font:14px var(--ui)!important;height:34px!important;padding:0 12px!important}
+ #plegar:hover{background:var(--ink)!important;color:var(--bg)!important}
+ aside>.menuCuerpo{display:none!important}
+ .app.menuAbierto aside>.menuCuerpo{display:flex!important;flex-direction:column;position:absolute;left:0;right:0;top:100%;max-height:calc(100dvh - 56px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--ink)}
+ .app.menuAbierto aside>.menuCuerpo #lista{max-height:none!important;flex:none!important;overflow:visible!important}
+ .top{padding:10px 16px!important;gap:4px 10px!important}
+ #titulo{flex:1 1 100%!important;font-size:22px!important;min-height:36px!important}
+ .top .ajBtn,.top .temaBtn,.top .bloquear{min-height:30px!important;padding:0 8px!important;font-size:12px!important}
+ #estado{margin-left:auto}
+ .meta{padding:10px 16px!important;gap:10px 18px!important}
+ .animo button{width:40px!important;min-height:32px!important}
+ .tags input{width:90px!important;flex-basis:90px!important}
+ .rec{padding:8px 16px!important;gap:10px!important}
+ #mic{width:44px!important;height:44px!important}
+ .texto{grid-template-columns:minmax(0,1fr)!important;padding:0 16px!important;gap:0!important}
+ .miplanta{display:none!important}
+ .ed{max-width:none!important}
+ #texto{padding:14px 0 28px!important;min-height:55vh!important}
+ #pPersona{padding-top:8px!important}
+ .pie,.ajuste{padding-left:16px!important;padding-right:16px!important}
+ .jtop{padding:14px 16px!important;gap:10px!important;flex-wrap:wrap!important}
+ .jtop>div:first-child{flex:1 1 100%}
+ .jtop h1{font-size:30px!important}
+ .jtop .acc{gap:6px!important}
+ .jtop .acc button{min-height:32px!important;padding:0 10px!important;font-size:13px!important;white-space:nowrap}
+}
+</style>
 </body>
 </html>
